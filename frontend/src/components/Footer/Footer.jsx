@@ -20,10 +20,10 @@ const Footer = () => {
   ];
 
   const aiResources = [
-    { path: "/disease/1", display: "Diabetes AI" },
-    { path: "/disease/2", display: "Cardiac AI" },
-    { path: "/disease/3", display: "Kidney AI" },
-    { path: "/disease/5", display: "Cancer AI" },
+    { path: "/disease/diabetes", display: "Diabetes AI" },
+    { path: "/disease/heart", display: "Cardiac AI" },
+    { path: "/disease/kidney", display: "Kidney AI" },
+    { path: "/disease/breast_cancer", display: "Cancer AI" },
   ];
 
   return (
@@ -91,7 +91,7 @@ const Footer = () => {
             <ul className="space-y-4">
               <li className="flex items-start gap-3">
                 <FaPhoneAlt className="text-primaryColor mt-1" />
-                <span className="text-textColor">+1 (800) MEDI-LAB</span>
+                <span className="text-textColor">+91 8237536226</span>
               </li>
               <li className="flex items-start gap-3">
                 <FaEnvelope className="text-primaryColor mt-1" />

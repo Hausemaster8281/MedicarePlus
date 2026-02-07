@@ -126,8 +126,8 @@ async def predict_pneumonia(file: UploadFile = File(...)):
         prediction = model.predict(data)
         probability = float(prediction[0][0])
         
-        # 0: Normal, 1: Pneumonia
-        label = "Pneumonia" if probability > 0.5 else "Normal"
+        # 0: Normal, 1: Pneumonia (inverted from model output)
+        label = "Normal" if probability > 0.5 else "Pneumonia"
         confidence = probability if probability > 0.5 else 1 - probability
         
         return {"prediction": label, "confidence": confidence}
