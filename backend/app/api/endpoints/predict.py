@@ -73,8 +73,8 @@ def predict_liver(input_data: LiverDiseaseInput):
     try:
         data = Preprocessor.preprocess_liver(input_data)
         prediction = model.predict(data)
-        # Based on notebook analysis: 1 = Disease, 0 = Healthy
-        result = "Liver Disease Detected" if prediction[0] == 1 else "Healthy Liver"
+        # Based on notebook analysis: 1 = Healthy, 0 = Disease (after replace([2,1],[1,0]))
+        result = "Healthy Liver" if prediction[0] == 1 else "Liver Disease Detected"
         return {"prediction": result}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

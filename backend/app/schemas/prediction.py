@@ -87,7 +87,6 @@ class LiverDiseaseInput(BaseModel):
 class KidneyDiseaseInput(BaseModel):
     age: float
     bp: float = Field(..., description="Blood Pressure")
-    sg: float = Field(..., description="Specific Gravity")
     al: float = Field(..., description="Albumin")
     su: float = Field(..., description="Sugar")
     rbc: Literal["normal", "abnormal"] = Field(..., description="Red Blood Cells")
@@ -97,15 +96,10 @@ class KidneyDiseaseInput(BaseModel):
     bgr: float = Field(..., description="Blood Glucose Random")
     bu: float = Field(..., description="Blood Urea")
     sc: float = Field(..., description="Serum Creatinine")
-    sod: float = Field(..., description="Sodium")
     pot: float = Field(..., description="Potassium")
-    hemo: float = Field(..., description="Hemoglobin")
-    pcv: float = Field(..., description="Packed Cell Volume")
     wc: float = Field(..., description="White Blood Cell Count")
-    rc: float = Field(..., description="Red Blood Cell Count")
     htn: Literal["yes", "no"] = Field(..., description="Hypertension")
     dm: Literal["yes", "no"] = Field(..., description="Diabetes Mellitus")
     cad: Literal["yes", "no"] = Field(..., description="Coronary Artery Disease")
-    appet: Literal["good", "poor"] = Field(..., description="Appetite")
     pe: Literal["yes", "no"] = Field(..., description="Pedal Edema")
     ane: Literal["yes", "no"] = Field(..., description="Anemia")

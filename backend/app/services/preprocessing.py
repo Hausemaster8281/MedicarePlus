@@ -45,10 +45,10 @@ class Preprocessor:
         gender_male = 1 if data.Gender == "Male" else 0
         
         return [[
-            data.Age, gender_male, data.Total_Bilirubin, data.Direct_Bilirubin,
+            data.Age, data.Total_Bilirubin, data.Direct_Bilirubin,
             data.Alkaline_Phosphotase, data.Alamine_Aminotransferase,
             data.Aspartate_Aminotransferase, data.Total_Protiens,
-            data.Albumin, data.Albumin_and_Globulin_Ratio
+            data.Albumin, data.Albumin_and_Globulin_Ratio, gender_male
         ]]
 
     @staticmethod
