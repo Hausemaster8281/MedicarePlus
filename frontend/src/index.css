@@ -1,0 +1,89 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-['Inter'] bg-[#f8fafc] text-textColor antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-['Outfit'] text-headingColor font-bold;
+  }
+}
+
+@layer components {
+  .container {
+    @apply max-w-[1440px] mx-auto px-5;
+  }
+
+  .section {
+    @apply py-[80px];
+  }
+
+  .heading {
+    @apply text-[36px] leading-[46px] md:text-[44px] md:leading-[54px] text-headingColor font-[800];
+  }
+
+  .text__para {
+    @apply text-[16px] leading-[28px] text-textColor font-[400] mt-[15px];
+  }
+
+  .btn {
+    @apply bg-primaryColor py-[12px] px-[30px] text-white font-[600] h-[44px] flex items-center justify-center rounded-[50px] transition-all duration-300 hover:shadow-lg active:scale-95;
+  }
+
+  /* Glassmorphism Classes */
+  .glass-card {
+    @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-medicalShadow rounded-2xl;
+  }
+
+  .glass-panel {
+    @apply bg-white/40 backdrop-blur-lg border border-white/30 shadow-panelShadow rounded-3xl;
+  }
+
+  /* Medical Aesthetics */
+  .medical-gradient {
+    @apply bg-gradient-to-br from-primaryColor via-medicalBlue to-irisBlueColor;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primaryColor to-irisBlueColor;
+  }
+
+  .interactive-card {
+    @apply glass-card p-6 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl cursor-pointer;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl border border-gray-200 bg-white/50 focus:border-primaryColor focus:ring-4 focus:ring-primaryColor/10 outline-none transition-all duration-200;
+  }
+
+  .label-text {
+    @apply block text-sm font-semibold text-headingColor mb-2;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-100;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 rounded-full hover:bg-gray-400 transition-colors;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
