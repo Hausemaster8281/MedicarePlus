@@ -3,6 +3,7 @@ import { BiCheckShield, BiErrorCircle, BiRefresh } from "react-icons/bi";
 
 const PredictionResult = ({ result, service, onReset }) => {
     const isHealthy = result.prediction.toLowerCase().includes("not") ||
+        result.prediction.toLowerCase().includes("non-") ||
         result.prediction.toLowerCase().includes("healthy") ||
         result.prediction.toLowerCase().includes("normal") ||
         result.prediction.toLowerCase().includes("uninfected") ||
