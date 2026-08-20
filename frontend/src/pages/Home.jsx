@@ -59,10 +59,6 @@ const Home = () => {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 mb-12">
-                <Link to="/services" className="btn h-16 px-10 text-lg medical-gradient shadow-xl hover:shadow-primaryColor/30">
-                  Explore AI Models
-                  <BsArrowRight className="ml-2 text-xl" />
-                </Link>
                 <Link to="/contact" className="h-16 px-10 flex items-center justify-center font-bold text-headingColor border border-gray-200 rounded-full hover:bg-gray-50 transition-all">
                   Clinic Partnerships
                 </Link>
@@ -164,18 +160,6 @@ const Home = () => {
       {/* ========== About & Mission ========== */}
       <About />
 
-      {/* ========== AI Diagnostic Models Section ========== */}
-      <section id="services" className="bg-white">
-        <div className="container">
-          <div className="max-w-xl mx-auto text-center mb-20">
-            <h2 className="heading mb-4 text-gradient">AI Diagnostic Suite</h2>
-            <p className="text-lg text-textColor">
-              Select a specialized neural network to perform rapid screening for your health parameters.
-            </p>
-          </div>
-          <ServiceList />
-        </div>
-      </section>
 
       {/* ========== FAQ Section ========== */}
       <section className="py-24 bg-gray-50/30">

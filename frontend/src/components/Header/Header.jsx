@@ -4,17 +4,33 @@ import { BiMenu, BiChevronRight } from "react-icons/bi";
 import { FaStethoscope, FaUserMd, FaHeartbeat } from "react-icons/fa";
 import { authContext } from "../../context/AuthContext";
 
-const navLinks = [
-  { path: "/home", display: "Home" },
-  { path: "/doctors", display: "Specialists" },
-  { path: "/services", display: "Services" },
-  { path: "/contact", display: "Contact" },
-];
+const getNavLinks = (role) => {
+  if (role === "doctor") {
+    return [
+      { path: "/home", display: "Home" },
+      { path: "/doctors/profile/me", display: "Dashboard" },
+    ];
+  }
+  if (role === "assistant" || role === "lab assistant") {
+    return [
+      { path: "/home", display: "Home" },
+      { path: "/assistant/profile/me", display: "Dashboard" },
+    ];
+  }
+  return [
+    { path: "/home", display: "Home" },
+    { path: "/doctors", display: "Find a Doctor" },
+    { path: "/symptomchk", display: "Predict Disease" },
+    { path: "/contact", display: "Contact" },
+  ];
+};
 
 const Header = () => {
   const headerRef = useRef(null);
   const menuRef = useRef(null);
   const { user, role, token } = useContext(authContext);
+
+  const navLinks = getNavLinks(role);
 
   const handleStickyHeader = () => {
     const handleScroll = () => {

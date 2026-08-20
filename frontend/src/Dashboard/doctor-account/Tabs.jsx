@@ -1,5 +1,5 @@
 import React from "react";
-import { BiMenu } from "react-icons/bi";
+import { BiMenu, BiDna, BiGroup, BiListCheck } from "react-icons/bi";
 import { useContext } from "react";
 import { authContext } from "../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
@@ -9,8 +9,18 @@ const Tabs = ({ tab, setTab }) => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    dispatch({ type: "LOGOUT" }, navigate("/"));
+    dispatch({ type: "LOGOUT" });
+    navigate("/");
   };
+
+  const tabItems = [
+    { key: "overview", label: "Overview", icon: null },
+    { key: "ai-models", label: "AI Diagnostics", icon: <BiDna className="text-lg" /> },
+    { key: "patients", label: "Patients", icon: <BiGroup className="text-lg" /> },
+    { key: "appointments", label: "Appointments", icon: null },
+    { key: "tasks", label: "Tasks", icon: <BiListCheck className="text-lg" /> },
+    { key: "settings", label: "Profile Settings", icon: null },
+  ];
   
   return (
     <div>
@@ -19,38 +29,20 @@ const Tabs = ({ tab, setTab }) => {
       </span>
       <div className="hidden lg:flex flex-col p-6 bg-white shadow-lg items-center h-max rounded-lg">
         <div className="w-full space-y-2">
-          <button
-            onClick={() => setTab("overview")}
-            className={`${
-              tab === "overview"
-                ? "bg-primaryColor text-white shadow-md"
-                : "bg-transparent text-headingColor hover:bg-gray-50"
-            } w-full py-3 px-4 rounded-lg font-semibold text-left transition-all duration-300`}
-          >
-            Overview
-          </button>
-
-          <button
-            onClick={() => setTab("appointments")}
-            className={`${
-              tab === "appointments"
-                ? "bg-primaryColor text-white shadow-md"
-                : "bg-transparent text-headingColor hover:bg-gray-50"
-            } w-full py-3 px-4 rounded-lg font-semibold text-left transition-all duration-300`}
-          >
-            Appointments
-          </button>
-
-          <button
-            onClick={() => setTab("settings")}
-            className={`${
-              tab === "settings"
-                ? "bg-primaryColor text-white shadow-md"
-                : "bg-transparent text-headingColor hover:bg-gray-50"
-            } w-full py-3 px-4 rounded-lg font-semibold text-left transition-all duration-300`}
-          >
-            Profile Settings
-          </button>
+          {tabItems.map((item) => (
+            <button
+              key={item.key}
+              onClick={() => setTab(item.key)}
+              className={`${
+                tab === item.key
+                  ? "bg-primaryColor text-white shadow-md"
+                  : "bg-transparent text-headingColor hover:bg-gray-50"
+              } w-full py-3 px-4 rounded-lg font-semibold text-left transition-all duration-300 flex items-center gap-2`}
+            >
+              {item.icon}
+              {item.label}
+            </button>
+          ))}
         </div>
 
         <div className="mt-16 w-full space-y-3">

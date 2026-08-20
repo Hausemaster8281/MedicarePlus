@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
-import { token } from "../config.js";
+import { useEffect, useState, useContext } from "react";
+import { authContext } from "../context/AuthContext.jsx";
 
 const useFetchData = (url) => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const { token } = useContext(authContext);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -16,7 +17,7 @@ const useFetchData = (url) => {
         const result = await res.json();
 
         if (!res.ok) {
-          throw new Error(result.message + "🤢");
+          throw new Error(result.message || result.detail || "Request failed");
         }
         setData(result.data);
         setLoading(false);
@@ -30,7 +31,7 @@ const useFetchData = (url) => {
       }
     };
     fetchData();
-  }, [url]);
+  }, [url, token]);
   return { data, loading, error };
 };
 

@@ -28,6 +28,7 @@ const PredictionForm = ({ service, onResult }) => {
 
         try {
             let response;
+            let inputPayload = {};
             if (service.type === "image") {
                 if (!file) {
                     toast.error("Please select an image file");
@@ -47,10 +48,11 @@ const PredictionForm = ({ service, onResult }) => {
                         payload[field.name] = formData[field.name];
                     }
                 });
+                inputPayload = payload;
                 response = await predict(service.endpoint, payload);
             }
 
-            onResult(response.data);
+            onResult({ ...response.data, _inputData: inputPayload });
             toast.success("Analysis Complete!");
         } catch (err) {
             console.error(err);

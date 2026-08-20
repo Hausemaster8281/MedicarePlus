@@ -1,19 +1,21 @@
 import React, { useState } from "react";
 import Loader from "../../components/Loader/Loading";
 import Error from "../../components/Error/Error";
-import useGetProfile from "../../hooks/useFetchData.jsx";
+import useFetchData from "../../hooks/useFetchData.jsx";
 import { BASE_URL } from "../../config.js";
 import Tabs from "./Tabs.jsx";
 import starIcon from "../../assets/images/Star.png";
 import DoctorAbout from "../../pages/Doctors/DoctorAbout.jsx";
 import Profile from "./Profile.jsx";
 import Appointments from "./Appointments.jsx";
+import AIModels from "./AIModels.jsx";
+import PatientList from "./PatientList.jsx";
+import TaskList from "./TaskList.jsx";
 
 const Dashboard = () => {
-  const { data, loading, error } = useGetProfile(
+  const { data, loading, error } = useFetchData(
     `${BASE_URL}/doctors/profile/me`
   );
-  console.log("data: ", data);
   const [tab, setTab] = useState("overview");
 
   return (
@@ -55,7 +57,7 @@ const Dashboard = () => {
                     <div className="flex flex-col lg:flex-row items-start lg:items-center gap-6 mb-8 p-6 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg">
                       <figure className="w-32 h-32 lg:w-40 lg:h-40 flex-shrink-0">
                         <img 
-                          src={data?.photo} 
+                          src={data?.photo || "https://ui-avatars.com/api/?name=" + encodeURIComponent(data?.name || "Dr") + "&background=0067FF&color=fff&size=160"} 
                           alt="Doctor Profile" 
                           className="w-full h-full object-cover rounded-full border-4 border-white shadow-lg" 
                         />
@@ -63,11 +65,11 @@ const Dashboard = () => {
 
                       <div className="flex-1">
                         <span className="inline-block bg-primaryColor text-white py-2 px-4 rounded-full text-sm font-semibold mb-3">
-                          {data.specialization}
+                          {data.specialization || "Doctor"}
                         </span>
 
                         <h3 className="text-2xl lg:text-3xl font-bold text-headingColor mb-3">
-                          Dr. {data.name}
+                          {data.name}
                         </h3>
 
                         <div className="flex items-center gap-2 mb-3">
@@ -94,12 +96,15 @@ const Dashboard = () => {
                     />
                   </div>
                 )}
+                {tab === "ai-models" && <AIModels />}
+                {tab === "patients" && <PatientList />}
                 {tab === "appointments" && (
                   <div>
                     <h2 className="text-xl font-bold text-headingColor mb-6">My Appointments</h2>
                     <Appointments appointments={data.appointments} />
                   </div>
                 )}
+                {tab === "tasks" && <TaskList />}
                 {tab === "settings" && (
                   <div>
                     <h2 className="text-xl font-bold text-headingColor mb-6">Profile Settings</h2>

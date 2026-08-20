@@ -115,11 +115,6 @@ const About = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <Link to="/services">
-                <button className="bg-medical-gradient py-3 px-6 text-white font-[600] rounded-full hover:shadow-medicalShadow hover:scale-105 transition-all duration-300">
-                  Explore Services
-                </button>
-              </Link>
               
               <Link to="/doctors">
                 <button className="bg-white dark:bg-darkCard border-2 border-primaryColor text-primaryColor py-3 px-6 font-[600] rounded-full hover:bg-primaryColor hover:text-white transition-all duration-300">

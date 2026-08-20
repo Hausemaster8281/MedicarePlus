@@ -8,6 +8,7 @@ except ImportError:
 class PredictionOutput(BaseModel):
     prediction: str
     confidence: Optional[float] = None
+    explainability: Optional[dict] = None
 
 
 # 1. Breast Cancer

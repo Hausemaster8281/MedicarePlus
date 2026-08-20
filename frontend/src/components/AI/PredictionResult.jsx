@@ -1,5 +1,7 @@
 import React from "react";
 import { BiCheckShield, BiErrorCircle, BiRefresh } from "react-icons/bi";
+import ExplainabilityReport from "./ExplainabilityReport";
+import HL7ExportButton from "./HL7ExportButton";
 
 const PredictionResult = ({ result, service, onReset }) => {
     const isHealthy = result.prediction.toLowerCase().includes("not") ||
@@ -61,6 +63,10 @@ const PredictionResult = ({ result, service, onReset }) => {
                     </div>
                 </div>
 
+                {result.explainability && (
+                    <ExplainabilityReport explainability={result.explainability} />
+                )}
+
                 <button
                     onClick={onReset}
                     className="btn bg-gray-100 !text-headingColor hover:bg-white hover:shadow-md flex items-center gap-2 border border-gray-200"
@@ -68,6 +74,7 @@ const PredictionResult = ({ result, service, onReset }) => {
                     <BiRefresh className="text-xl" />
                     Perform New Analysis
                 </button>
+                <HL7ExportButton result={result} service={service} />
             </div>
         </div>
     );

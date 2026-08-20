@@ -1,0 +1,53 @@
+# HL7(FHIR) and HIPAA
+
+## 1. Introduction
+MediCarePlus incorporates data interoperability by implementing Healthcare Level 7 (HL7) Fast Healthcare Interoperability Resources (FHIR) Release 4. This feature ensures that the AI-driven disease prediction results and patient input data can be securely and seamlessly exported into standard EHR (Electronic Health Record) systems. It also allows external EHR data to be imported and parsed into machine-learning-ready inputs.
+
+## 2. Core Architecture and File Structure
+The integration translates tabular clinical features used by the underlying machine learning models into standard FHIR JSON bundles. 
+
+- `backend/app/services/hl7_fhir.py`: The core service responsible for exporting predictions to FHIR Bundles and importing FHIR Bundles back into prediction-ready dictionaries.
+- `backend/app/schemas/hl7.py`: Pydantic models handling data validation for the `/hl7/export` and `/hl7/import` API endpoints.
+- `backend/app/api/endpoints/hl7.py`: The FastAPI endpoints exposing the export and import functionalities via REST.
+
+## 3. FHIR Resources Utilized
+A generated FHIR R4 Bundle in MediCarePlus is of type "collection" and primarily wraps three types of resources:
+
+1. **Patient Resource**: Contains basic demographic information extracted from the model's input parameters. Crucially, it captures `age` as an extension (`http://hl7.org/fhir/StructureDefinition/patient-age`) and `gender` mapped to standard nomenclature.
+2. **Observation Resources**: Each clinical feature (e.g., Blood Pressure, Glucose levels, BMI) is mapped to an independent `Observation` resource pointing to the `Patient` resource subject.
+3. **DiagnosticReport Resource**: Bundles all the `Observation` resources and finalizes the AI prediction result (e.g., Diabetic, Healthy). The AI confidence score is appended as a custom FHIR extension (`http://medicareplus.local/fhir/StructureDefinition/ai-confidence`).
+
+## 4. Clinical Terminology Mapping (LOINC & SNOMED-CT)
+Standardization is achieved through rigorous mapping of internal ML dataset features to internationally recognized clinical code systems.
+
+- **LOINC Mappings**: Over 30 clinical metrics are mapped to their respective LOINC codes in `hl7_fhir.py`. For example:
+  - Glucose -> `2345-7`
+  - BMI -> `39156-5`
+  - Systolic blood pressure -> `8480-6`
+  Unmapped or highly specific model parameters (like "Radius Mean" in breast cancer) fall back to a localized coding system (`http://medicareplus.local/codes`).
+
+- **SNOMED-CT Mappings**: The diagnostic output conditions are mapped to standard SNOMED-CT codes in the `DiagnosticReport`. For example:
+  - Diabetes -> `73211009` (Diabetes mellitus)
+  - Heart disease -> `56265001` (Heart disease)
+  - Chronic kidney disease -> `709044004` (Chronic kidney disease)
+
+## 5. API Endpoints Lifecycle
+### `POST /hl7/export`
+Takes `disease_type`, `input_data`, and `prediction_result`. It returns a valid FHIR R4 standard JSON Bundle containing the corresponding Patient, Observations, and DiagnosticReport resources with comprehensively mapped LOINC/SNOMED codes.
+
+### `POST /hl7/import`
+Takes `target_disease` and an existing `bundle` payload. It performs a reverse mapping schema, extracting values from the `Observation` resources based on LOINC or local codes, returning a flat JSON dictionary instantly consumable by internal ML models for prediction.
+
+## 6. Frontend Integration
+The FHIR standard interoperability is surfaced directly to the user interface:
+- **HL7ExportButton**: A React component embedded on AI prediction result pages, enabling easy 1-click downloads of the patient's diagnostic results as a structurally valid FHIR bundle JSON.
+- **HL7PatientExport**: A dashboard component facilitating bulk data interaction and visualization of exported patient history structured in the FHIR format.
+
+## 7. Quality Assurance and Testing
+A comprehensive unit test script (`backend/scripts/test_hl7.py`) ensures the structural validity of exported Bundles, accurate metric translations into Observations, and lossless round-trip capabilities (Export -> Import resulting in data that accurately matches the original ML input).
+
+## 8. HIPAA Compliance and Data Privacy
+MediCarePlus is designed with strict adherence to the Health Insurance Portability and Accountability Act (HIPAA) privacy and security rules:
+- **Ephemeral Clinical Data:** All patient data entered for AI disease prediction remains entirely ephemeral and session-bound. No Protected Health Information (PHI) is persisted to any permanent database or server storage without explicit export.
+- **Secure Portability:** The HL7 FHIR export functionality empowers patients with true data portability, allowing them to download their diagnostic results locally and securely share them with authorized healthcare providers, rather than storing them in a centralized vulnerable database.
+- **Access Control:** The API and frontend interfaces ensure that AI predictions and FHIR exports are strictly compartmentalized to the authorized session user (e.g., the authenticated patient or their designated physician).

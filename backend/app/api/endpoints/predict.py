@@ -9,9 +9,51 @@ from app.schemas.prediction import (
 )
 from app.services.model_loader import ModelLoader
 from app.services.preprocessing import Preprocessor
+from app.services.explainability import ExplainabilityService
 import numpy as np
 
 router = APIRouter()
+
+# Feature name constants for each tabular model
+BREAST_CANCER_FEATURES = [
+    "Radius Mean", "Texture Mean", "Perimeter Mean", "Area Mean",
+    "Smoothness Mean", "Compactness Mean", "Concavity Mean",
+    "Concave Points Mean", "Symmetry Mean", "Fractal Dimension Mean",
+    "Radius SE", "Texture SE", "Perimeter SE", "Area SE",
+    "Smoothness SE", "Compactness SE", "Concavity SE",
+    "Concave Points SE", "Symmetry SE", "Fractal Dimension SE",
+    "Radius Worst", "Texture Worst", "Perimeter Worst", "Area Worst",
+    "Smoothness Worst", "Compactness Worst", "Concavity Worst",
+    "Concave Points Worst", "Symmetry Worst", "Fractal Dimension Worst"
+]
+
+DIABETES_FEATURES = [
+    "Pregnancies", "Glucose", "Blood Pressure", "Skin Thickness",
+    "Insulin", "BMI", "Diabetes Pedigree Function", "Age"
+]
+
+HEART_FEATURES = [
+    "Age", "Sex", "Chest Pain Type", "Resting BP", "Cholesterol",
+    "Fasting Blood Sugar", "Resting ECG", "Max Heart Rate",
+    "Exercise Angina", "ST Depression", "ST Slope", "Major Vessels", "Thalassemia"
+]
+
+LIVER_FEATURES = [
+    "Age", "Total Bilirubin", "Direct Bilirubin",
+    "Alkaline Phosphotase", "Alamine Aminotransferase",
+    "Aspartate Aminotransferase", "Total Proteins",
+    "Albumin", "Albumin/Globulin Ratio", "Gender (Male)"
+]
+
+KIDNEY_FEATURES = [
+    "Age", "Blood Pressure", "Albumin", "Sugar",
+    "Red Blood Cells", "Pus Cell", "Pus Cell Clumps",
+    "Bacteria", "Blood Glucose Random", "Blood Urea",
+    "Serum Creatinine", "Potassium", "WBC Count",
+    "Hypertension", "Diabetes Mellitus", "Coronary Artery Disease",
+    "Pedal Edema", "Anemia"
+]
+
 
 @router.post("/breast_cancer", response_model=PredictionOutput)
 def predict_breast_cancer(input_data: BreastCancerInput):
@@ -22,17 +64,13 @@ def predict_breast_cancer(input_data: BreastCancerInput):
     try:
         data = Preprocessor.preprocess_breast_cancer(input_data)
         prediction = model.predict(data)
-        # Assuming 0: Benign, 1: Malignant standard for sklearn breast cancer dataset
-        # If specific model differs, this labels map needs adjustment.
-        # Common convention: 0 = Malignant, 1 = Benign in sklearn (Wait, let's be careful).
-        # Actually sklearn load_breast_cancer: 0 = malignant, 1 = benign.
-        # BUT many tutorials flip it.
-        # Given I cannot run the model easily without environment setup, I will return the raw value as string if unsure, 
-        # but "Malignant" / "Benign" is safer for user understanding if we assume standard.
-        # Let's assume standard intuitive mapping: 1 = Malignant (Bad), 0 = Benign (Good) for custom trained models usually.
-        # I'll stick to intuitive: 1 = Malignant, 0 = Benign.
         result = "Malignant" if prediction[0] == 1 else "Benign"
-        return {"prediction": result}
+        
+        explainability = ExplainabilityService.get_tabular_explainability(
+            model, data, BREAST_CANCER_FEATURES
+        )
+        
+        return {"prediction": result, "explainability": explainability}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -46,7 +84,12 @@ def predict_diabetes(input_data: DiabetesInput):
         data = Preprocessor.preprocess_diabetes(input_data)
         prediction = model.predict(data)
         result = "Diabetic" if prediction[0] == 1 else "Non-Diabetic"
-        return {"prediction": result}
+        
+        explainability = ExplainabilityService.get_tabular_explainability(
+            model, data, DIABETES_FEATURES
+        )
+        
+        return {"prediction": result, "explainability": explainability}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -60,7 +103,12 @@ def predict_heart(input_data: HeartDiseaseInput):
         data = Preprocessor.preprocess_heart(input_data)
         prediction = model.predict(data)
         result = "Heart Disease Detected" if prediction[0] == 1 else "Healthy Heart"
-        return {"prediction": result}
+        
+        explainability = ExplainabilityService.get_tabular_explainability(
+            model, data, HEART_FEATURES
+        )
+        
+        return {"prediction": result, "explainability": explainability}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -75,7 +123,12 @@ def predict_liver(input_data: LiverDiseaseInput):
         prediction = model.predict(data)
         # Based on notebook analysis: 1 = Healthy, 0 = Disease (after replace([2,1],[1,0]))
         result = "Healthy Liver" if prediction[0] == 1 else "Liver Disease Detected"
-        return {"prediction": result}
+        
+        explainability = ExplainabilityService.get_tabular_explainability(
+            model, data, LIVER_FEATURES
+        )
+        
+        return {"prediction": result, "explainability": explainability}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -90,7 +143,12 @@ def predict_kidney(input_data: KidneyDiseaseInput):
         prediction = model.predict(data)
         # Based on notebook analysis: 1 = CKD, 0 = NotCKD
         result = "Chronic Kidney Disease Detected" if prediction[0] == 1 else "Healthy Kidney"
-        return {"prediction": result}
+        
+        explainability = ExplainabilityService.get_tabular_explainability(
+            model, data, KIDNEY_FEATURES
+        )
+        
+        return {"prediction": result, "explainability": explainability}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -110,7 +168,10 @@ async def predict_malaria(file: UploadFile = File(...)):
         label = "Uninfected" if probability > 0.5 else "Parasitized"
         confidence = probability if probability > 0.5 else 1 - probability
         
-        return {"prediction": label, "confidence": confidence}
+        # Generate Grad-CAM
+        explainability = ExplainabilityService.get_gradcam_heatmap(model, data)
+        
+        return {"prediction": label, "confidence": confidence, "explainability": explainability}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -130,6 +191,9 @@ async def predict_pneumonia(file: UploadFile = File(...)):
         label = "Normal" if probability > 0.5 else "Pneumonia"
         confidence = probability if probability > 0.5 else 1 - probability
         
-        return {"prediction": label, "confidence": confidence}
+        # Generate Grad-CAM
+        explainability = ExplainabilityService.get_gradcam_heatmap(model, data)
+        
+        return {"prediction": label, "confidence": confidence, "explainability": explainability}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))

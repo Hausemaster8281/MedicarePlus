@@ -4,8 +4,10 @@ import { authContext } from "./../../context/AuthContext.jsx";
 
 import MyBookings from "./MyBookings.jsx";
 import Profile from "./Profile.jsx";
+import AccessLog from "./AccessLog.jsx";
+import HL7PatientExport from "./HL7PatientExport.jsx";
 
-import useGetProfile from "../../hooks/useFetchData.jsx";
+import useFetchData from "../../hooks/useFetchData.jsx";
 import { BASE_URL } from "../../config.js";
 import Loading from "../../components/Loader/Loading.jsx";
 import Error from "../../components/Error/Error.jsx";
@@ -18,12 +20,18 @@ const MyAccount = () => {
     data: userData,
     loading,
     error,
-  } = useGetProfile(`${BASE_URL}/users/profile/me`);
-  // console.log(userData, " :userData");
+  } = useFetchData(`${BASE_URL}/users/profile/me`);
 
   const handleLogout = () => {
     dispatch({ type: "LOGOUT" });
   };
+
+  const tabs = [
+    { key: "bookings", label: "My Bookings" },
+    { key: "access-log", label: "Access Log" },
+    { key: "hl7-export", label: "HL7 Export" },
+    { key: "settings", label: "Settings" },
+  ];
 
   return (
     <section className="pt-20 pb-10">
@@ -36,7 +44,7 @@ const MyAccount = () => {
               <div className="flex items-center justify-center">
                 <figure className="w-[100px] h-[100px] rounded-full border-2 border-solid border-primaryColor">
                   <img
-                    src={userData.photo}
+                    src={userData.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(userData.name || "U")}&background=10B981&color=fff&size=100`}
                     alt=""
                     className="w-full h-full rounded-full object-cover"
                   />
@@ -74,30 +82,25 @@ const MyAccount = () => {
             </div>
 
             <div className="md:col-span-2 md:px-[30px]">
-              <div className="mb-6">
-                <button
-                  onClick={() => setTab("bookings")}
-                  className={`${
-                    tab === "bookings"
-                      ? "bg-primaryColor text-white font-normal"
-                      : "bg-white text-headingColor hover:bg-gray-50"
-                  } py-2 mr-5 px-5 rounded-md font-semibold text-[16px] leading-7 border border-solid border-primaryColor transition-colors`}
-                >
-                  My Bookings
-                </button>
-                <button
-                  onClick={() => setTab("settings")}
-                  className={`${
-                    tab === "settings"
-                      ? "bg-primaryColor text-white font-normal"
-                      : "bg-white text-headingColor hover:bg-gray-50"
-                  } py-2 px-5 rounded-md font-semibold text-[16px] leading-7 border border-solid border-primaryColor transition-colors`}
-                >
-                  Profile Settings
-                </button>
+              <div className="mb-6 flex flex-wrap gap-2">
+                {tabs.map((t) => (
+                  <button
+                    key={t.key}
+                    onClick={() => setTab(t.key)}
+                    className={`${
+                      tab === t.key
+                        ? "bg-primaryColor text-white font-normal"
+                        : "bg-white text-headingColor hover:bg-gray-50"
+                    } py-2 px-5 rounded-md font-semibold text-[16px] leading-7 border border-solid border-primaryColor transition-colors`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
               </div>
               <div className="bg-white rounded-lg shadow-lg p-6">
                 {tab === "bookings" && <MyBookings />}
+                {tab === "access-log" && <AccessLog />}
+                {tab === "hl7-export" && <HL7PatientExport />}
                 {tab === "settings" && <Profile user={userData} />}
               </div>
             </div>

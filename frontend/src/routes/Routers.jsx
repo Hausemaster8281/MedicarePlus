@@ -60,12 +60,16 @@ const Routers = () => {
         }
       />
       
-      {/* Dynamically create routes for each disease */}
+      {/* AI Disease models — Doctor access only */}
       {services.map((service) => (
         <Route
           key={service.id}
           path={`/disease/${service.id}`}
-          element={<DiseasePage service={service} />}
+          element={
+            <ProtectedRoute allowedRoles={["doctor"]}>
+              <DiseasePage service={service} />
+            </ProtectedRoute>
+          }
         />
       ))}
     </Routes>
